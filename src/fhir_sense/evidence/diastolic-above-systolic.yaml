@@ -1,0 +1,12 @@
+version: 1
+title: 'Lower blood pressure number is higher than the upper one'
+family: contradictions
+severity: high
+kahn_category: plausibility
+why: 'The two numbers were probably swapped, which hides high blood pressure or suggests a problem that is not there.'
+how: 'Compares the two components by their codes, so their order does not matter.'
+exceptions:
+  - 'Readings stored as two separate records are not compared.'
+sources:
+  - title: 'Using electronic health record data for chronic disease surveillance: the example of hypertension'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11805500
