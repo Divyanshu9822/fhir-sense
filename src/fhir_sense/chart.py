@@ -5,8 +5,21 @@ from functools import cached_property
 
 from fhir_sense.body import BodyVisit, visits_in
 from fhir_sense.fhir import Record, day_of, is_retracted
+from fhir_sense.labs import Comparison, compare_results
 
 DAYS_PER_YEAR = 365.25
+
+# Other types are counted but not kept, which makes large exports much faster to check.
+TYPES_RULES_READ = frozenset(
+    {
+        "AllergyIntolerance",
+        "Condition",
+        "MedicationRequest",
+        "MedicationStatement",
+        "Observation",
+        "Patient",
+    }
+)
 
 
 class Chart:
@@ -20,6 +33,8 @@ class Chart:
                 self._by_type[record["resourceType"]].append(record)
 
     def of(self, resource_type: str) -> list[Record]:
+        if resource_type not in TYPES_RULES_READ:
+            raise ValueError(f"Add {resource_type} to TYPES_RULES_READ first")
         return self._by_type.get(resource_type, [])
 
     @cached_property
@@ -37,3 +52,7 @@ class Chart:
     @cached_property
     def body_visits(self) -> list[BodyVisit]:
         return visits_in(self.of("Observation"), self.age_on)
+
+    @cached_property
+    def lab_comparisons(self) -> list[Comparison]:
+        return list(compare_results(self.of("Observation")))

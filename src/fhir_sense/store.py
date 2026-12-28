@@ -10,7 +10,7 @@ from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import TracebackType
 
-from fhir_sense.chart import Chart
+from fhir_sense.chart import TYPES_RULES_READ, Chart
 from fhir_sense.fhir import Record, patient_of
 
 INSERT = "INSERT OR IGNORE INTO record VALUES (?, ?, ?, ?)"
@@ -33,8 +33,9 @@ class Store:
             """
             PRAGMA journal_mode = OFF;
             PRAGMA synchronous = OFF;
+            PRAGMA cache_size = -65536;
             CREATE TABLE record (
-                patient TEXT, type TEXT, id TEXT, content TEXT,
+                patient TEXT, type TEXT, id TEXT, content BLOB,
                 UNIQUE (type, id)
             );
             """
@@ -52,20 +53,22 @@ class Store:
         self._database.close()
         self._folder.cleanup()
 
-    def add(self, record: Record) -> Added:
-        content = json.dumps(record, sort_keys=True)
+    def add(self, record: Record, source: bytes) -> Added:
+        """Keeps the text of a record only when a rule may read it."""
         kind, record_id = record["resourceType"], record["id"]
+        content = source if kind in TYPES_RULES_READ else None
         row = (patient_of(record), kind, record_id, content)
         if self._database.execute(INSERT, row).rowcount:
             return Added.NEW
         (stored,) = self._database.execute(SELECT_CONTENT, (kind, record_id)).fetchone()
-        return Added.REPEATED if stored == content else Added.CONFLICTING
+        same = stored == content or json.loads(stored) == record
+        return Added.REPEATED if same else Added.CONFLICTING
 
     def charts(self) -> Iterator[Chart]:
-        self._database.execute("CREATE INDEX by_patient ON record (patient)")
+        self._database.execute("CREATE INDEX by_patient ON record (patient, type, id)")
         rows = self._database.execute(
             "SELECT patient, content FROM record WHERE patient IS NOT NULL "
             "ORDER BY patient, type, id"
         )
         for patient_id, group in groupby(rows, key=itemgetter(0)):
-            yield Chart(patient_id, (json.loads(content) for _, content in group))
+            yield Chart(patient_id, (json.loads(text) for _, text in group if text))

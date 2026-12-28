@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from fhir_sense.chart import Chart
 from fhir_sense.fhir import name_of
 from fhir_sense.findings import Match
-from fhir_sense.labs import Comparison, compare_results
+from fhir_sense.labs import Comparison
 from fhir_sense.rules.registry import chart_rule
 
 FIT = 0.35
@@ -11,7 +11,7 @@ FIT = 0.35
 
 @chart_rule("lab-tenfold")
 def check(chart: Chart) -> Iterator[Match]:
-    for comparison in compare_results(chart.of("Observation")):
+    for comparison in chart.lab_comparisons:
         result = comparison.result
         if not result.analyte or not result.analyte.steady:
             continue

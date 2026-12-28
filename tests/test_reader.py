@@ -7,7 +7,8 @@ from records import patient, record
 
 
 def read(path):
-    return [item for _, item in read_file(path)]
+    items = read_file(path)
+    return [item if isinstance(item, Problem) else item.record for item in items]
 
 
 def test_reads_ndjson_plain_and_compressed(tmp_path):

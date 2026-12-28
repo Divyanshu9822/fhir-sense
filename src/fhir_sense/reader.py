@@ -23,6 +23,16 @@ class Problem:
     reason: str
 
 
+@dataclass(frozen=True, slots=True)
+class Entry:
+    record: Record
+    source: bytes
+    line: int
+
+
+Item = Entry | Problem
+
+
 @dataclass(frozen=True)
 class InputFile:
     name: str
@@ -48,15 +58,13 @@ def fingerprint(path: Path) -> InputFile:
     return InputFile(path.name, path.stat().st_size, digest)
 
 
-def read_file(path: Path) -> Iterator[tuple[int, Record | Problem]]:
-    """Yields each record, or what is wrong with it, beside its line number."""
+def read_file(path: Path) -> Iterator[Item]:
     parts = _lines(path) if ".json" not in path.suffixes else _whole(path)
     try:
         for line, content in parts:
-            for item in _records(content, path.name, line):
-                yield line, item
+            yield from _items(content, path.name, line)
     except (OSError, EOFError) as error:
-        yield 0, Problem(path.name, 0, f"could not be read: {type(error).__name__}")
+        yield Problem(path.name, 0, f"could not be read: {type(error).__name__}")
 
 
 def _lines(path: Path) -> Iterator[tuple[int, bytes]]:
@@ -75,7 +83,7 @@ def _open(path: Path):
     return gzip.open(path, "rb") if path.suffix == ".gz" else path.open("rb")
 
 
-def _records(content: bytes, file: str, line: int) -> Iterator[Record | Problem]:
+def _items(content: bytes, file: str, line: int) -> Iterator[Item]:
     """Exports carry bookkeeping files beside the records. Those are not checked."""
     try:
         value = json.loads(content)
@@ -85,14 +93,14 @@ def _records(content: bytes, file: str, line: int) -> Iterator[Record | Problem]
     kind = as_text(as_dict(value).get("resourceType"))
     if kind == "Bundle":
         for resource in resources_in(value):
-            yield _record(resource, file, line)
+            yield _item(resource, json.dumps(resource).encode(), file, line)
     elif kind not in NOT_CLINICAL:
-        yield _record(value, file, line)
+        yield _item(value, content, file, line)
 
 
-def _record(value: object, file: str, line: int) -> Record | Problem:
+def _item(value: object, source: bytes, file: str, line: int) -> Item:
     if not isinstance(value, dict) or not isinstance(value.get("resourceType"), str):
         return Problem(file, line, "is not a FHIR record")
     if not isinstance(value.get("id"), str):
         return Problem(file, line, f"{value['resourceType']} has no id")
-    return value
+    return Entry(value, source, line)

@@ -42,18 +42,18 @@ def run(files: Sequence[Path], rules: Sequence[Rule]) -> Result:
 
 def _load(path: Path, store: Store, result: Result) -> None:
     result.inputs.append(fingerprint(path))
-    for line, item in read_file(path):
+    for item in read_file(path):
         if isinstance(item, Problem):
             result.problems.append(item)
             continue
-        added = store.add(item)
+        kind, added = item.record["resourceType"], store.add(item.record, item.source)
         if added is Added.NEW:
-            result.records[item["resourceType"]] += 1
+            result.records[kind] += 1
         elif added is Added.REPEATED:
             result.repeated += 1
         else:
-            reason = f"another version of this {item['resourceType']} was already read"
-            result.problems.append(Problem(path.name, line, reason))
+            reason = f"another version of this {kind} was already read"
+            result.problems.append(Problem(path.name, item.line, reason))
 
 
 def _check(store: Store, rules: Sequence[Rule], result: Result) -> Iterator[Finding]:

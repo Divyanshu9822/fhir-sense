@@ -3,7 +3,7 @@ from collections.abc import Iterator
 from fhir_sense.chart import Chart
 from fhir_sense.fhir import name_of
 from fhir_sense.findings import Match
-from fhir_sense.labs import Comparison, compare_results
+from fhir_sense.labs import Comparison
 from fhir_sense.rules.registry import chart_rule
 
 STEP = 1000
@@ -12,7 +12,7 @@ FIT = 3
 
 @chart_rule("lab-unit-scale")
 def check(chart: Chart) -> Iterator[Match]:
-    for comparison in compare_results(chart.of("Observation")):
+    for comparison in chart.lab_comparisons:
         value = comparison.result.value
         if any(_fits(comparison, value * factor) for factor in (STEP, 1 / STEP)):
             yield Match(
