@@ -66,6 +66,7 @@ def condition(code: str, system=SNOMED) -> dict:
 
 __all__ = [
     "ICD10CM",
+    "LOINC",
     "RXNORM",
     "allergy",
     "body",

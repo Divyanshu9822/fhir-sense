@@ -4,6 +4,7 @@ import json
 from copy import deepcopy
 from random import Random
 
+from conftest import AS_OF
 from fhir_sense.engine import run
 from fhir_sense.rules.registry import all_rules
 from records import allergy, body, condition, dosage, observation, order, patient
@@ -48,7 +49,7 @@ def test_damaged_records_never_break_a_rule(tmp_path):
         records.append(damaged | {"id": f"r{number}"})
     path = tmp_path / "odd.ndjson"
     path.write_text("".join(f"{json.dumps(record)}\n" for record in [*good, *records]))
-    result = run([path], all_rules(), workers=1)
+    result = run([path], all_rules(), AS_OF, workers=1)
     assert result.records.total() > 2500
     assert not result.rule_failures
 
@@ -64,7 +65,7 @@ def test_the_number_of_processes_never_changes_the_result(tmp_path):
         records.append(patient(id=owner, name=name, telecom=telecom))
         records.append(observation("2823-3", 47, "mmol/L") | {"subject": link})
     path.write_text("".join(f"{json.dumps(record)}\n" for record in records))
-    one, three = (run([path], all_rules(), workers=workers) for workers in (1, 3))
+    one, three = (run([path], all_rules(), AS_OF, workers=workers) for workers in (1, 3))
     assert one == three
     assert one.patients == 40
     assert len(one.findings) == 60

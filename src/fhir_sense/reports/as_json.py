@@ -1,5 +1,4 @@
 import json
-from dataclasses import asdict
 
 from fhir_sense.engine import Result
 from fhir_sense.findings import Finding
@@ -13,7 +12,10 @@ def render(result: Result, show_values: bool) -> str:
         "complete": result.complete,
         "values_shown": show_values,
         "findings": [_finding(finding, show_values) for finding in result.findings],
-        "problems": [asdict(problem) for problem in result.problems],
+        "problems": [
+            {"file": problem.file, "line": problem.line, "reason": problem.reason}
+            for problem in result.problems
+        ],
     }
     return json.dumps(content, indent=2) + "\n"
 

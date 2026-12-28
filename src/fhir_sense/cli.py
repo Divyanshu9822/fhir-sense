@@ -2,7 +2,7 @@ import argparse
 import logging
 import sys
 from collections.abc import Callable, Sequence
-from datetime import UTC, datetime
+from datetime import UTC, date, datetime
 from pathlib import Path
 
 from fhir_sense import __version__
@@ -10,7 +10,7 @@ from fhir_sense.audit import Settings, append_record, audit_record, write_privat
 from fhir_sense.engine import Result, run
 from fhir_sense.findings import SEVERITY_ORDER, Severity
 from fhir_sense.reader import find_files
-from fhir_sense.reports import as_html, as_json, as_outcome, as_text
+from fhir_sense.reports import as_html, as_json, as_outcome, as_sarif, as_text
 from fhir_sense.rules.registry import Rule, all_rules
 
 NEVER = "never"
@@ -35,10 +35,12 @@ def main(arguments: Sequence[str] | None = None) -> int:
 def _check(args: argparse.Namespace) -> int:
     started = datetime.now(UTC)
     rules = _chosen_rules(args.skip_rule)
-    result = run(find_files(args.paths), rules, args.workers)
+    result = run(find_files(args.paths), rules, args.as_of, args.workers)
     reports = _write_reports(args, result, rules)
     exit_code = _exit_code(result, args.fail_on)
-    settings = Settings(tuple(args.skip_rule), args.show_values, args.fail_on)
+    settings = Settings(
+        tuple(args.skip_rule), args.show_values, args.fail_on, args.as_of.isoformat()
+    )
     append_record(
         audit_record(result, rules, settings, started, exit_code, reports), args.audit_log
     )
@@ -57,6 +59,7 @@ def _write_reports(args: argparse.Namespace, result: Result, rules: list[Rule]) 
     renderers: list[tuple[Path | None, Callable[[], str]]] = [
         (args.json, lambda: as_json.render(result, args.show_values)),
         (args.html, lambda: as_html.render(result, rules, args.show_values)),
+        (args.sarif, lambda: as_sarif.render(result, rules, args.show_values)),
         (args.outcome, lambda: as_outcome.render(result, args.show_values)),
     ]
     written = []
@@ -97,6 +100,7 @@ def _parser() -> argparse.ArgumentParser:
     check.add_argument("--json", type=Path, metavar="FILE", help="write a JSON report")
     check.add_argument("--html", type=Path, metavar="FILE", help="write a web page")
     check.add_argument("--outcome", type=Path, metavar="FILE", help="write an OperationOutcome")
+    check.add_argument("--sarif", type=Path, metavar="FILE", help="write SARIF for code hosts")
     check.add_argument(
         "--show-values", action="store_true", help="include patient values in the reports"
     )
@@ -105,6 +109,13 @@ def _parser() -> argparse.ArgumentParser:
         choices=[*SEVERITY_ORDER, NEVER],
         default=NEVER,
         help="exit with 1 when a finding is at least this severe (default: never)",
+    )
+    check.add_argument(
+        "--as-of",
+        type=date.fromisoformat,
+        default=date.today(),
+        metavar="YYYY-MM-DD",
+        help="treat this as today, so an old export gives the same result again",
     )
     check.add_argument("--skip-rule", action="append", default=[], metavar="ID")
     check.add_argument(

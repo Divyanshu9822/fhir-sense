@@ -2,6 +2,7 @@
 
 from collections.abc import Iterator
 from datetime import date, datetime
+from functools import lru_cache
 from typing import Any
 
 Record = dict[str, Any]
@@ -82,8 +83,13 @@ def quantity(value: Any) -> tuple[float, str] | None:
 
 def day_of(value: Any) -> date | None:
     """The calendar day as written, so a time zone never moves it."""
+    return _day(as_text(value)[:10])
+
+
+@lru_cache(maxsize=4096)
+def _day(text: str) -> date | None:
     try:
-        return date.fromisoformat(as_text(value)[:10])
+        return date.fromisoformat(text)
     except ValueError:
         return None
 

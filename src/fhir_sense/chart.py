@@ -25,8 +25,9 @@ TYPES_RULES_READ = frozenset(
 class Chart:
     """Everything known about one patient, without records marked as entered in error."""
 
-    def __init__(self, patient_id: str, records: Iterable[Record]):
+    def __init__(self, patient_id: str, records: Iterable[Record], as_of: date):
         self.patient_id = patient_id
+        self.as_of = as_of
         self._by_type: dict[str, list[Record]] = defaultdict(list)
         for record in records:
             if not is_retracted(record):

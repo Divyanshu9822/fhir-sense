@@ -27,6 +27,7 @@ class Settings:
     skipped_rules: tuple[str, ...]
     values_shown: bool
     fail_on: str
+    as_of: str
 
 
 def audit_record(
