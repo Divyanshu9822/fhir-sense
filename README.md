@@ -63,7 +63,7 @@ Point it at a file or a folder. It reads NDJSON (what FHIR bulk export gives you
 | `overlapping-hospital-stays` | A patient in two hospitals at the same time |
 | `future-date` | A result from next year |
 
-It leaves out what the HL7 validator already reports, such as missing units or a resolved problem marked active.
+It leaves out most of what the HL7 validator already reports, such as missing units or a resolved problem marked active.
 
 Each rule has a file in [`src/fhir_sense/evidence`](src/fhir_sense/evidence) with its source, how it decides, and when it can be wrong.
 
@@ -79,10 +79,13 @@ I test it with [fhir-sense-bench](https://github.com/Divyanshu9822/fhir-sense-be
 
 | Fictional data | Mistakes found | Believable records wrongly flagged |
 |---|---|---|
-| New patients, 25 kinds of mistakes | 208 of 250 | 0 of 250 |
-| New patients, 8 kinds I hadn't seen | 0 of 80 | 0 of 80 |
+| 25 kinds of mistakes | 216 of 250 | 0 of 250 |
+| 10 kinds that 0.1 missed completely | 68 of 100 | 0 of 100 |
+| 8 kinds I hadn't seen | 0 of 80 | 0 of 80 |
 
-The first row leaves 40 mistakes to the HL7 validator on purpose, as those four kinds have no rule here. The second row is the important one: it only finds what it has a rule for. An empty report doesn't mean the data is right.
+These are the results of version 0.2, on patients made for this test. The rules were finished before I scored it.
+
+Three of the 25 kinds and three of the 10 have no rule here, which accounts for 60 of the misses. The last row is the important one: it only finds what it has a rule for. An empty report doesn't mean the data is right.
 
 I wrote both the tool and the test, and neither has been tried on real patient records.
 
