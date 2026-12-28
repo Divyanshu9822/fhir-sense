@@ -6,6 +6,7 @@ kahn_category: plausibility
 why: 'One of the two numbers is wrong, and it is not clear which.'
 how: 'Compares parts and totals taken at the same moment, such as HDL and total cholesterol, and allows 5% for rounding.'
 exceptions:
+  - 'A pair is skipped when a slipped decimal point or unit already explains it.'
   - 'Results from different samples are not compared.'
   - 'A small difference can come from two different lab methods.'
 sources:

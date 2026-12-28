@@ -11,6 +11,7 @@ from fhir_sense.chart import Chart
 from fhir_sense.fhir import LOINC, Record, code_in, instant_of, name_of, quantity
 from fhir_sense.findings import Match
 from fhir_sense.knowledge.units import conversion
+from fhir_sense.rules import lab_tenfold, lab_unit_scale
 from fhir_sense.rules.registry import chart_rule
 
 ROUNDING = 1.05
@@ -37,8 +38,17 @@ def check(chart: Chart) -> Iterator[Match]:
         for total in _totals():
             whole = next((results[code] for code in total.codes if code in results), None)
             for code in total.parts:
-                if whole and code in results and _is_larger(results[code], whole):
-                    yield _match(results[code], whole, total.name)
+                part = results.get(code)
+                if whole and part and _is_larger(part, whole):
+                    match = _match(part, whole, total.name)
+                    if not _already_explained(chart) & set(match.records):
+                        yield match
+
+
+def _already_explained(chart: Chart) -> set[str]:
+    """Results with a known slip. Reporting the pair would also blame the correct one."""
+    slips = [*lab_tenfold.check(chart), *lab_unit_scale.check(chart)]
+    return {name for match in slips for name in match.records}
 
 
 def _is_larger(part: Record, whole: Record) -> bool:

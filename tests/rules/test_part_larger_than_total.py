@@ -23,3 +23,8 @@ def test_ignores_rounding_and_other_days(check):
     total = observation("1975-2", 1.0, "mg/dL")
     assert not check(RULE, total, observation("1968-7", 1.04, "mg/dL"))
     assert not check(RULE, total, observation("1968-7", 2.4, "mg/dL", "2023-10-01"))
+
+
+def test_leaves_a_slipped_unit_to_its_own_rule(check):
+    total = observation("2093-3", 170, "mg/dL")
+    assert not check(RULE, total, observation("13457-7", 84, "g/dL"))
