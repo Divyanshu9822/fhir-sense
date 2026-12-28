@@ -1,6 +1,5 @@
 """A temporary database that groups records by patient, so memory use stays flat."""
 
-import json
 import sqlite3
 from collections.abc import Iterator
 from enum import Enum, auto
@@ -9,6 +8,8 @@ from operator import itemgetter
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from types import TracebackType
+
+import orjson
 
 from fhir_sense.chart import TYPES_RULES_READ, Chart
 from fhir_sense.fhir import Record, patient_of
@@ -33,7 +34,7 @@ class Store:
             """
             PRAGMA journal_mode = OFF;
             PRAGMA synchronous = OFF;
-            PRAGMA cache_size = -65536;
+            PRAGMA cache_size = -16384;
             CREATE TABLE record (
                 patient TEXT, type TEXT, id TEXT, content BLOB,
                 UNIQUE (type, id)
@@ -61,7 +62,7 @@ class Store:
         if self._database.execute(INSERT, row).rowcount:
             return Added.NEW
         (stored,) = self._database.execute(SELECT_CONTENT, (kind, record_id)).fetchone()
-        same = stored == content or json.loads(stored) == record
+        same = stored == content or orjson.loads(stored) == record
         return Added.REPEATED if same else Added.CONFLICTING
 
     def charts(self) -> Iterator[Chart]:
@@ -71,4 +72,4 @@ class Store:
             "ORDER BY patient, type, id"
         )
         for patient_id, group in groupby(rows, key=itemgetter(0)):
-            yield Chart(patient_id, (json.loads(text) for _, text in group if text))
+            yield Chart(patient_id, (orjson.loads(text) for _, text in group if text))

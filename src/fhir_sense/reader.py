@@ -2,10 +2,11 @@
 
 import gzip
 import hashlib
-import json
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from pathlib import Path
+
+import orjson
 
 from fhir_sense.bundle import resources_in
 from fhir_sense.fhir import Record, as_dict, as_text
@@ -86,14 +87,14 @@ def _open(path: Path):
 def _items(content: bytes, file: str, line: int) -> Iterator[Item]:
     """Exports carry bookkeeping files beside the records. Those are not checked."""
     try:
-        value = json.loads(content)
+        value = orjson.loads(content)
     except (ValueError, RecursionError):
         yield Problem(file, line, "is not valid JSON")
         return
     kind = as_text(as_dict(value).get("resourceType"))
     if kind == "Bundle":
         for resource in resources_in(value):
-            yield _item(resource, json.dumps(resource).encode(), file, line)
+            yield _item(resource, orjson.dumps(resource), file, line)
     elif kind not in NOT_CLINICAL:
         yield _item(value, content, file, line)
 
