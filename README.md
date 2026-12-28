@@ -55,7 +55,7 @@ I test it with [fhir-sense-bench](https://github.com/Divyanshu9822/fhir-sense-be
 
 Take that number with care. I could see that data while writing the rules. A fairer test, on new patients and mistake types I haven't seen, comes before the first release.
 
-A laptop checks about 450,000 records in 20 seconds, using under 200 MB of memory.
+On an M-series laptop, 1.4 million records (1.5 GB) take 26 seconds and about 640 MB of memory with four processes. `--workers 1` needs about 240 MB and 40 seconds.
 
 More on [how it behaves](docs/behaviour.md): exit codes, what gets logged, and what it can't catch.
 

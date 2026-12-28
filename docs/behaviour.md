@@ -18,6 +18,12 @@ Every finding means "a person should look at this". The tool can tell that a hei
 
 Rules compare a value with the patient's own history first, and fall back to fixed limits only when there isn't enough history. The limits are wide on purpose, so a very sick patient isn't mistaken for a typing error.
 
+## Large exports
+
+Records go into a temporary database on disk, and rules see one patient at a time. Memory therefore grows slowly: three times the data needed about 20% more. Allow free disk space of about the same size as the uncompressed input.
+
+Above 50,000 records the patients are shared between up to four processes. The report is the same however many are used. A single huge Bundle is the exception, because the whole file has to be read into memory first. Use NDJSON for big exports.
+
 ## Exit codes
 
 | Code | Meaning |
