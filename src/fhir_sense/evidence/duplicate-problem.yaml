@@ -1,0 +1,13 @@
+version: 1
+title: 'Same active problem on the problem list twice'
+family: identity-timing
+severity: low
+kahn_category: plausibility
+why: 'Long, repetitive problem lists hide the entries that matter.'
+how: 'Looks for the same code twice among active problem list entries.'
+exceptions:
+  - 'Visit diagnoses are ignored, because the same one is written at each visit.'
+  - 'Entries with a body site are skipped, since both knees can be affected.'
+sources:
+  - title: 'Outpatient problem list completeness and duplications'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7481031

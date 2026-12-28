@@ -1,0 +1,13 @@
+version: 1
+title: 'Same result stored more than once'
+family: identity-timing
+severity: medium
+kahn_category: plausibility
+why: 'Copies distort trends and averages, and make one abnormal result look like several.'
+how: 'Matches final results with the same test, exact time, value, sample, method and device.'
+exceptions:
+  - 'Results with only a date are skipped, because two real tests can happen on one day.'
+  - 'Corrected and amended results are ignored.'
+sources:
+  - title: 'A harmonized data quality assessment terminology and framework'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5051581
