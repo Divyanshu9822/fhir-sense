@@ -35,7 +35,7 @@ def main(arguments: Sequence[str] | None = None) -> int:
 def _check(args: argparse.Namespace) -> int:
     started = datetime.now(UTC)
     rules = _chosen_rules(args.skip_rule)
-    result = run(find_files(args.paths), rules)
+    result = run(find_files(args.paths), rules, args.workers)
     reports = _write_reports(args, result, rules)
     exit_code = _exit_code(result, args.fail_on)
     settings = Settings(tuple(args.skip_rule), args.show_values, args.fail_on)
@@ -107,6 +107,13 @@ def _parser() -> argparse.ArgumentParser:
         help="exit with 1 when a finding is at least this severe (default: never)",
     )
     check.add_argument("--skip-rule", action="append", default=[], metavar="ID")
+    check.add_argument(
+        "--workers",
+        type=int,
+        choices=range(1, 65),
+        metavar="N",
+        help="processes to use (default: 1 for small inputs, up to 4 for large ones)",
+    )
     check.add_argument(
         "--audit-log",
         type=Path,

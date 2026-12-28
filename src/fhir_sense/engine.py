@@ -1,16 +1,35 @@
 import logging
+import os
 from collections import Counter
-from collections.abc import Iterable, Iterator, Sequence
+from collections.abc import Iterator, Sequence
+from concurrent.futures import ProcessPoolExecutor
 from dataclasses import dataclass, field
+from itertools import repeat
+from multiprocessing import get_context
 from pathlib import Path
 
 from fhir_sense.findings import SEVERITY_ORDER, Finding, Match
 from fhir_sense.people import Person, person_from
 from fhir_sense.reader import InputFile, Problem, fingerprint, read_file
-from fhir_sense.rules.registry import Rule
-from fhir_sense.store import Added, Store
+from fhir_sense.rules.registry import Rule, all_rules
+from fhir_sense.store import Added, Share, Store, charts_in
 
 log = logging.getLogger(__name__)
+
+
+WORTH_SPLITTING = 50_000
+MOST_WORKERS = 4
+SHARES_PER_WORKER = 4
+
+
+@dataclass
+class Outcome:
+    """What one process found in its share of the patients."""
+
+    findings: list[Finding] = field(default_factory=list)
+    people: list[Person] = field(default_factory=list)
+    patients: int = 0
+    rule_failures: Counter[str] = field(default_factory=Counter)
 
 
 @dataclass
@@ -29,15 +48,23 @@ class Result:
         return bool(self.records) and not self.problems and not self.rule_failures
 
 
-def run(files: Sequence[Path], rules: Sequence[Rule]) -> Result:
+def run(files: Sequence[Path], rules: Sequence[Rule], workers: int | None = None) -> Result:
     result = Result()
     with Store() as store:
         for path in files:
             _load(path, store, result)
-        log.info("Read %d records from %d files", result.records.total(), len(files))
-        result.findings = sorted(_check(store, rules, result), key=_position)
+        total = result.records.total()
+        log.info("Read %d records from %d files", total, len(files))
+        _check(store, rules, result, workers or _workers_for(total))
     log.info("Checked %d patients, %d findings", result.patients, len(result.findings))
     return result
+
+
+def _workers_for(records: int) -> int:
+    """Starting a process takes longer than checking a small file."""
+    if records < WORTH_SPLITTING:
+        return 1
+    return min(MOST_WORKERS, os.cpu_count() or 1)
 
 
 def _load(path: Path, store: Store, result: Result) -> None:
@@ -56,30 +83,65 @@ def _load(path: Path, store: Store, result: Result) -> None:
             result.problems.append(Problem(path.name, item.line, reason))
 
 
-def _check(store: Store, rules: Sequence[Rule], result: Result) -> Iterator[Finding]:
+def _check(store: Store, rules: Sequence[Rule], result: Result, workers: int) -> None:
+    store.index()
+    shares = store.shares(workers * SHARES_PER_WORKER if workers > 1 else 1)
+    outcomes = _in_parallel(shares, rules, workers) if workers > 1 else _one_by_one(shares, rules)
     people: list[Person] = []
-    for chart in store.charts():
-        result.patients += 1
-        if chart.patient and (person := person_from(chart.patient)):
-            people.append(person)
-        for rule in rules:
-            if rule.check_chart:
-                yield from _apply(rule, rule.check_chart, chart, chart.patient_id, result)
+    for outcome in outcomes:
+        result.patients += outcome.patients
+        result.findings += outcome.findings
+        result.rule_failures += outcome.rule_failures
+        people += outcome.people
+    whole = Outcome()
     for rule in rules:
         if rule.check_people:
-            yield from _apply(rule, rule.check_people, people, "", result)
+            _apply(rule, rule.check_people, people, "", whole)
+    result.findings += whole.findings
+    result.rule_failures += whole.rule_failures
+    result.findings.sort(key=_position)
 
 
-def _apply(rule: Rule, check, subject, patient: str, result: Result) -> Iterator[Finding]:
+def _one_by_one(shares: Sequence[Share], rules: Sequence[Rule]) -> Iterator[Outcome]:
+    for share in shares:
+        yield _check_share(share, rules)
+
+
+def _in_parallel(shares: Sequence[Share], rules: Sequence[Rule], workers: int) -> Iterator[Outcome]:
+    rule_ids = [rule.id for rule in rules]
+    with ProcessPoolExecutor(workers, mp_context=get_context("spawn")) as pool:
+        yield from pool.map(_check_share_by_id, shares, repeat(rule_ids))
+
+
+def _check_share_by_id(share: Share, rule_ids: Sequence[str]) -> Outcome:
+    """Functions registered as rules cannot be sent between processes, but their ids can."""
+    return _check_share(share, [rule for rule in all_rules() if rule.id in rule_ids])
+
+
+def _check_share(share: Share, rules: Sequence[Rule]) -> Outcome:
+    outcome = Outcome()
+    for chart in charts_in(share):
+        outcome.patients += 1
+        if chart.patient and (person := person_from(chart.patient)):
+            outcome.people.append(person)
+        for rule in rules:
+            if rule.check_chart:
+                _apply(rule, rule.check_chart, chart, chart.patient_id, outcome)
+    return outcome
+
+
+def _apply(rule: Rule, check, subject, patient: str, outcome: Outcome) -> None:
     """One failing rule must not hide what the others found, but it is always reported."""
     try:
-        matches: Iterable[Match] = list(check(subject))
+        matches: list[Match] = list(check(subject))
     except Exception as error:
-        result.rule_failures[rule.id] += 1
+        outcome.rule_failures[rule.id] += 1
         log.error("Rule %s failed on one patient: %s", rule.id, type(error).__name__)
         return
-    for match in matches:
-        yield Finding(rule.id, rule.evidence.version, rule.evidence.severity, patient, match)
+    outcome.findings += [
+        Finding(rule.id, rule.evidence.version, rule.evidence.severity, patient, match)
+        for match in matches
+    ]
 
 
 def _position(finding: Finding) -> tuple:

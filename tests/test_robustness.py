@@ -48,6 +48,23 @@ def test_damaged_records_never_break_a_rule(tmp_path):
         records.append(damaged | {"id": f"r{number}"})
     path = tmp_path / "odd.ndjson"
     path.write_text("".join(f"{json.dumps(record)}\n" for record in [*good, *records]))
-    result = run([path], all_rules())
+    result = run([path], all_rules(), workers=1)
     assert result.records.total() > 2500
     assert not result.rule_failures
+
+
+def test_the_number_of_processes_never_changes_the_result(tmp_path):
+    path = tmp_path / "many.ndjson"
+    records = []
+    for number in range(40):
+        owner = f"p{number % 20}-{number}"
+        link = {"reference": f"Patient/{owner}"}
+        name = [{"family": "Sample", "given": [f"Maria{number % 20}"]}]
+        telecom = [{"value": "555-0100"}]
+        records.append(patient(id=owner, name=name, telecom=telecom))
+        records.append(observation("2823-3", 47, "mmol/L") | {"subject": link})
+    path.write_text("".join(f"{json.dumps(record)}\n" for record in records))
+    one, three = (run([path], all_rules(), workers=workers) for workers in (1, 3))
+    assert one == three
+    assert one.patients == 40
+    assert len(one.findings) == 60

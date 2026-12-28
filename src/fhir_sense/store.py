@@ -2,6 +2,7 @@
 
 import sqlite3
 from collections.abc import Iterator
+from dataclasses import dataclass
 from enum import Enum, auto
 from itertools import groupby
 from operator import itemgetter
@@ -17,6 +18,25 @@ from fhir_sense.fhir import Record, patient_of
 INSERT = "INSERT OR IGNORE INTO record VALUES (?, ?, ?, ?)"
 SELECT_CONTENT = "SELECT content FROM record WHERE type = ? AND id = ?"
 
+COUNT_RECORDS = "SELECT count(*) FROM record WHERE patient IS NOT NULL"
+COUNT_BY_PATIENT = """
+    SELECT patient, count(*) FROM record
+    WHERE patient IS NOT NULL GROUP BY patient ORDER BY patient
+"""
+SELECT_CHARTS = """
+    SELECT patient, content FROM record
+    WHERE patient BETWEEN ? AND ? ORDER BY patient, type, id
+"""
+
+
+@dataclass(frozen=True)
+class Share:
+    """A range of patients that one process can check on its own."""
+
+    path: Path
+    first: str
+    last: str
+
 
 class Added(Enum):
     NEW = auto()
@@ -29,7 +49,8 @@ class Store:
 
     def __init__(self) -> None:
         self._folder = TemporaryDirectory(prefix="fhir-sense-")
-        self._database = sqlite3.connect(Path(self._folder.name) / "records.db")
+        self.path = Path(self._folder.name).resolve() / "records.db"
+        self._database = sqlite3.connect(self.path)
         self._database.executescript(
             """
             PRAGMA journal_mode = OFF;
@@ -65,11 +86,27 @@ class Store:
         same = stored == content or orjson.loads(stored) == record
         return Added.REPEATED if same else Added.CONFLICTING
 
-    def charts(self) -> Iterator[Chart]:
+    def index(self) -> None:
         self._database.execute("CREATE INDEX by_patient ON record (patient, type, id)")
-        rows = self._database.execute(
-            "SELECT patient, content FROM record WHERE patient IS NOT NULL "
-            "ORDER BY patient, type, id"
-        )
+        self._database.commit()
+
+    def shares(self, count: int) -> list[Share]:
+        """Splits the patients into ranges that hold about the same number of records."""
+        total = self._database.execute(COUNT_RECORDS).fetchone()[0]
+        shares, first, size = [], None, 0
+        for patient_id, records in self._database.execute(COUNT_BY_PATIENT):
+            first, size = first or patient_id, size + records
+            if size >= total / count:
+                shares.append(Share(self.path, first, patient_id))
+                first, size = None, 0
+        return [*shares, Share(self.path, first, patient_id)] if first else shares
+
+
+def charts_in(share: Share) -> Iterator[Chart]:
+    database = sqlite3.connect(f"{share.path.as_uri()}?mode=ro", uri=True)
+    try:
+        rows = database.execute(SELECT_CHARTS, (share.first, share.last))
         for patient_id, group in groupby(rows, key=itemgetter(0)):
             yield Chart(patient_id, (orjson.loads(text) for _, text in group if text))
+    finally:
+        database.close()
