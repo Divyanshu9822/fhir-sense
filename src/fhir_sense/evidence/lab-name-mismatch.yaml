@@ -1,0 +1,14 @@
+version: 1
+title: 'Lab code and text name different tests'
+family: codes
+severity: high
+kahn_category: plausibility
+why: 'Software files the result under the code. If the code is wrong, the result lands in the wrong graph and triggers the wrong alerts.'
+how: 'Matches the code and the text to a list of common lab tests and reports only when both are known and differ.'
+exceptions:
+  - 'Tests missing from the list are skipped.'
+  - 'Closely related tests, such as LDL and total cholesterol, count as the same.'
+  - 'Ratios are skipped.'
+sources:
+  - title: 'Mis-mappings between a producer''s quantitative test codes and LOINC codes'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9846663

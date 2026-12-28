@@ -1,0 +1,50 @@
+# Names people and systems use for common lab tests.
+#
+# Tests that share a group are close enough that one name is often used for the other,
+# such as "Cholesterol" on an LDL result, so they are never reported as a mismatch.
+
+tests:
+  - {group: sodium, names: [sodium, na, na+]}
+  - {group: potassium, names: [potassium, k, k+]}
+  - {group: chloride, names: [chloride, cl]}
+  - {group: bicarbonate, names: [bicarbonate, carbon dioxide, co2, hco3]}
+  - {group: calcium, names: [calcium, ca, ionized calcium]}
+  - {group: magnesium, names: [magnesium, mg]}
+  - {group: phosphate, names: [phosphate, phosphorus, phos]}
+  - {group: glucose, names: [glucose, blood sugar, glu]}
+  - {group: hemoglobin a1c, names: [hemoglobin a1c, hemoglobin a1c/hemoglobin.total, hba1c, a1c]}
+  - {group: urea nitrogen, names: [urea nitrogen, bun, urea]}
+  - {group: creatinine, names: [creatinine, creat, glomerular filtration rate, gfr, egfr]}
+  - {group: protein, names: [protein, total protein, globulin]}
+  - {group: albumin, names: [albumin, alb]}
+  - {group: bilirubin, names: [bilirubin, bilirubin.total, bilirubin.direct, total bilirubin, tbili]}
+  - {group: alt, names: [alanine aminotransferase, alt, sgpt]}
+  - {group: ast, names: [aspartate aminotransferase, ast, sgot]}
+  - {group: alkaline phosphatase, names: [alkaline phosphatase, alk phos, alp]}
+  - group: cholesterol
+    names: [cholesterol, total cholesterol, ldl cholesterol, hdl cholesterol, ldl, hdl, vldl,
+      cholesterol in ldl, cholesterol in hdl]
+  - {group: triglycerides, names: [triglyceride, triglycerides, trig]}
+  - {group: hemoglobin, names: [hemoglobin, haemoglobin, hgb, hb]}
+  - {group: hematocrit, names: [hematocrit, haematocrit, hct]}
+  - {group: platelets, names: [platelet, platelets, plt, platelet distribution width, mpv]}
+  - {group: white cells, names: [leukocytes, white blood cells, white blood cell count, wbc]}
+  - {group: neutrophils, names: [neutrophils, neutrophils/leukocytes]}
+  - {group: lymphocytes, names: [lymphocytes, lymphocytes/leukocytes]}
+  - {group: monocytes, names: [monocytes, monocytes/leukocytes]}
+  - {group: eosinophils, names: [eosinophils, eosinophils/leukocytes]}
+  - {group: basophils, names: [basophils, basophils/leukocytes]}
+  - {group: red cells, names: [erythrocytes, erythrocyte, red blood cells, rbc, rdw]}
+  - {group: mean cell volume, names: [mcv, mean red cell volume]}
+  - {group: mean cell hemoglobin, names: [mch, mchc, mean red cell hemoglobin, mean red cell hemoglobin concentration]}
+  - {group: inr, names: [inr, prothrombin time]}
+  - {group: aptt, names: [aptt, ptt]}
+  - {group: iron, names: [iron, iron binding capacity, iron saturation, tibc]}
+  - {group: ferritin, names: [ferritin]}
+  - {group: troponin, names: [troponin, troponin i.cardiac, troponin t.cardiac]}
+  - {group: lactate, names: [lactate, lactic acid]}
+  - {group: tsh, names: [thyrotropin, tsh]}
+  - {group: psa, names: [prostate specific ag, prostate specific antigen, psa]}
+  - {group: ketones, names: [ketones]}
+  - {group: ph, names: [ph]}
+  - {group: specific gravity, names: [specific gravity]}
