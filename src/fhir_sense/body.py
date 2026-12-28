@@ -16,6 +16,8 @@ BMI_UNITS = {"kg/m2": 1.0}
 
 POUNDS_PER_KG = 2.2046
 ADULT_AGE = 20
+ADULT_HEIGHT_JUMP_CM = 20
+STEADY_HEIGHT_CM = 10
 INFANT_AGE = 1
 MAX_GAP_WHILE_GROWING = 366
 NEIGHBOURS = 2
@@ -32,6 +34,7 @@ class Slip(Enum):
     SWAPPED = "height and weight swapped"
     DECIMAL = "misplaced decimal point"
     POUNDS = "pounds recorded as kilograms"
+    HEIGHT = "adult height far from other visits"
     BMI = "BMI does not follow"
 
 
@@ -103,7 +106,28 @@ def _diagnose(visit: BodyVisit, before: list[BodyVisit], after: list[BodyVisit])
             suits(in_kg, visit.height) or _matches_only_neighbour(in_kg, visit, before, after)
         ):
             return Slip.POUNDS
+    if _height_jumps(visit, before, after):
+        return Slip.HEIGHT
     return Slip.BMI if _bmi_disagrees(visit) else None
+
+
+def _height_jumps(visit: BodyVisit, before: list[BodyVisit], after: list[BodyVisit]) -> bool:
+    if not visit.height or visit.age is None or visit.age < ADULT_AGE:
+        return False
+    heights = [v.height for v in _nearest("height", visit, before, after)]
+    if len(heights) < 2:
+        return False
+    usual = median(heights)
+    steady = [height for height in heights if abs(height - usual) <= STEADY_HEIGHT_CM]
+    return len(steady) * 2 > len(heights) and abs(visit.height - usual) > ADULT_HEIGHT_JUMP_CM
+
+
+def _nearest(
+    kind: str, visit: BodyVisit, before: list[BodyVisit], after: list[BodyVisit]
+) -> list[BodyVisit]:
+    earlier = [v for v in reversed(before) if getattr(v, kind) and _is_near(v, visit)]
+    later = [v for v in after if getattr(v, kind) and _is_near(v, visit)]
+    return earlier[:NEIGHBOURS] + later[:NEIGHBOURS]
 
 
 def _matches_only_neighbour(

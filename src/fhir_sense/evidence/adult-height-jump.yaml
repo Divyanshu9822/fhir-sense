@@ -1,0 +1,12 @@
+version: 1
+title: 'Adult height changes by more than 20 cm'
+family: history
+severity: low
+kahn_category: plausibility
+why: 'Height is used to calculate some doses and the BMI.'
+how: 'Compares the height with nearby adult visits that agree with each other.'
+exceptions:
+  - 'Amputation, or measuring someone lying down, can change the recorded height.'
+sources:
+  - title: 'A harmonized data quality assessment terminology and framework'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5051581
