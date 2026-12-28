@@ -1,0 +1,14 @@
+version: 1
+title: 'Dose field and dose text disagree'
+family: contradictions
+severity: high
+kahn_category: plausibility
+why: 'The pharmacy may follow the text while software follows the field.'
+how: 'Reads amounts such as "1-2 tablets" or "500 mg" from the text and compares them with the dose field when both use the same unit.'
+exceptions:
+  - 'Milligrams are not compared when the text counts tablets, because they may be the strength.'
+  - 'Amounts in different units, such as mg and tablets, are not compared.'
+  - 'Only English text is read.'
+sources:
+  - title: 'Internal discrepancies in electronic prescriptions'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC2995649

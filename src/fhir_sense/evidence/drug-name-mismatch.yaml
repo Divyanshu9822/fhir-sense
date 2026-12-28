@@ -1,0 +1,16 @@
+version: 1
+title: 'Drug code and text name different medicines'
+family: codes
+severity: high
+kahn_category: plausibility
+why: 'Software reads the code and people read the text. If they differ, a safety check runs on the wrong drug.'
+how: 'Looks up the ingredients of the RxNorm code and of every drug named in the text. Reports only when they share none.'
+exceptions:
+  - 'Text with an abbreviation RxNorm does not list, such as HCTZ, is skipped.'
+  - 'Brands no longer sold in the US, such as Coumadin, are not recognised.'
+  - 'A wrong strength of the right drug is not reported.'
+sources:
+  - title: 'VA OIG report 23-01450-114, pharmacy errors after a new EHR'
+    url: https://www.oversight.gov/sites/default/files/oig-reports/VA/vaoig-23-01450-114.pdf
+  - title: 'RxNorm Current Prescribable Content'
+    url: https://www.nlm.nih.gov/research/umls/rxnorm/docs/prescribe.html
