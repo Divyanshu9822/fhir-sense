@@ -1,0 +1,12 @@
+version: 1
+title: 'Height and weight in each other''s place'
+family: contradictions
+severity: high
+kahn_category: plausibility
+why: 'The wrong weight can lead to the wrong dose.'
+how: 'Swaps the two values and reports them if that fits the patient''s nearby visits or the recorded BMI, while the original does not.'
+exceptions:
+  - 'Small children can weigh and measure similar numbers, so some swaps go unnoticed.'
+sources:
+  - title: 'Cleaning of anthropometric data from PCORnet electronic health records'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC9629892

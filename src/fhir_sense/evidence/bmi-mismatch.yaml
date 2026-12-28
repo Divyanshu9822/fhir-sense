@@ -1,0 +1,12 @@
+version: 1
+title: 'BMI does not follow from height and weight'
+family: contradictions
+severity: medium
+kahn_category: plausibility
+why: 'One of the three values is wrong, and any of them may be used for treatment.'
+how: 'Recalculates the BMI. Reports a gap of more than 5% and more than 1 point, unless a more specific rule explains it.'
+exceptions:
+  - 'Rounded values stay within the allowed gap.'
+sources:
+  - title: 'A harmonized data quality assessment terminology and framework'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5051581
