@@ -1,0 +1,56 @@
+# Limits for common lab tests, in the unit named for each.
+#
+# possible  outside this, the value is almost certainly a recording mistake
+# common    where most results sit, healthy or ill
+# steady    the body keeps it within narrow limits, so a real tenfold change is not survivable
+#
+# These limits are deliberately wide, so that severe illness is never flagged.
+# Limits marked "mimic" come from variable_ranges.csv in MIMIC-Extract (MIT licence):
+# https://github.com/MLforHealth/MIMIC_Extract
+# The others were set by this project and have not been reviewed by a clinician.
+#
+# LOINC codes are copyright Regenstrief Institute and the LOINC Committee.
+
+analytes:
+  potassium:  # upper: mimic
+    {unit: mmol/L, codes: ["2823-3", "6298-4"], possible: [1, 15], common: [2.5, 7], steady: true}
+  sodium:  # both: mimic
+    {unit: mmol/L, codes: ["2951-2", "2947-0"], possible: [50, 250], common: [110, 170], steady: true}
+  chloride:  # both: mimic
+    {unit: mmol/L, codes: ["2075-0", "2069-3"], possible: [50, 200], common: [75, 130], steady: true}
+  bicarbonate:  # upper: mimic
+    {unit: mmol/L, codes: ["2028-9", "20565-8", "1963-8"], possible: [2, 66], common: [10, 45], steady: true}
+  calcium:
+    {unit: mg/dL, codes: ["17861-6", "49765-1"], possible: [3, 25], common: [6, 15], steady: true}
+  hemoglobin:  # upper: mimic
+    {unit: g/dL, codes: ["718-7"], possible: [1.5, 30], common: [5, 20], steady: true}
+  hematocrit:  # upper: mimic
+    {unit: "%", codes: ["4544-3", "20570-8"], possible: [6, 75], common: [15, 62], steady: true}
+  albumin:
+    {unit: g/dL, codes: ["1751-7"], possible: [0.6, 10], common: [1.5, 6], steady: true}
+  total protein:
+    {unit: g/dL, codes: ["2885-2"], possible: [1.5, 20], common: [3.5, 11], steady: true}
+  mean red cell volume:
+    {unit: fL, codes: ["787-2"], possible: [40, 170], common: [55, 135], steady: true}
+  mean red cell hemoglobin:
+    {unit: pg, codes: ["785-6"], possible: [8, 60], common: [16, 45], steady: true}
+  mean red cell hemoglobin concentration:
+    {unit: g/dL, codes: ["786-4"], possible: [15, 50], common: [24, 40], steady: true}
+  magnesium:  # upper: mimic
+    {unit: mg/dL, codes: ["19123-9"], possible: [0.2, 22], common: [0.8, 6]}
+  glucose:  # upper: mimic
+    {unit: mg/dL, codes: ["2345-7", "2339-0", "1558-6"], possible: [5, 2200], common: [30, 900]}
+  creatinine:  # upper: mimic
+    {unit: mg/dL, codes: ["2160-0", "38483-4"], possible: [0.05, 66], common: [0.2, 20]}
+  urea nitrogen:  # upper: mimic
+    {unit: mg/dL, codes: ["3094-0", "6299-2"], possible: [0.5, 275], common: [2, 180]}
+  total bilirubin:  # upper: mimic
+    {unit: mg/dL, codes: ["1975-2"], possible: [0.02, 66], common: [0.1, 40]}
+  total cholesterol:  # upper: mimic
+    {unit: mg/dL, codes: ["2093-3"], possible: [10, 1500], common: [50, 600]}
+  LDL cholesterol:
+    {unit: mg/dL, codes: ["18262-6", "13457-7", "2089-1"], possible: [1, 1200], common: [10, 500]}
+  HDL cholesterol:
+    {unit: mg/dL, codes: ["2085-9"], possible: [1, 250], common: [10, 150]}
+  triglycerides:
+    {unit: mg/dL, codes: ["2571-8"], possible: [5, 30000], common: [20, 5000]}

@@ -1,0 +1,15 @@
+version: 1
+title: 'Lab result ten times too high or low'
+family: history
+severity: high
+kahn_category: plausibility
+why: 'A slipped decimal point can trigger the wrong treatment, or hide a dangerous result.'
+how: 'Looks only at tests the body keeps within narrow limits, such as potassium. Reports a value that is ten times the patient''s usual, or an impossible one that becomes normal when corrected.'
+exceptions:
+  - 'Tests that can really rise tenfold, such as ALT or glucose, are never checked.'
+  - 'Limits set by this project have not been reviewed by a clinician.'
+sources:
+  - title: 'Rule-based data quality assessment and monitoring in healthcare facilities'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6692115
+  - title: 'Value limits from MIMIC-Extract (MIT licence)'
+    url: https://github.com/MLforHealth/MIMIC_Extract
