@@ -87,7 +87,7 @@ The first row leaves 40 mistakes to the HL7 validator on purpose, as those four 
 
 I wrote both the tool and the test, and neither has been tried on real patient records.
 
-On an M-series laptop, 1.4 million records (1.5 GB) take 26 seconds and about 640 MB of memory with four processes. `--workers 1` needs about 240 MB and 40 seconds.
+On an M-series laptop, 1.4 million records (1.5 GB) take about 33 seconds and 770 MB of memory with four processes. `--workers 1` needs about 300 MB and 50 seconds.
 
 More on [how it behaves](docs/behaviour.md): exit codes, what gets logged, and what it can't catch.
 
