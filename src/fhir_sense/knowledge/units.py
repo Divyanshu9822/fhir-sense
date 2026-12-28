@@ -14,7 +14,19 @@ PREFIXES = {
     "f": 1e-15,
 }
 AMOUNTS = {"g": "mass", "mol": "substance", "eq": "charge"}
-CONCENTRATION = re.compile(r"^([dcmunpf]?)(g|mol|eq)/([dcmunpf]?)L$")
+CONCENTRATION = re.compile(r"^([dcmunpf]?)(g|mol|eq|Eq)/([dcmunpf]?)[Ll]$")
+KINDS = {"mass": "mass per volume", "substance": "amount per volume", "charge": "amount per volume"}
+OTHER_KINDS = {
+    "share": ("%", "L/L"),
+    "volume": ("fL", "um3", "mL", "L"),
+    "mass": ("pg", "g", "kg", "[lb_av]"),
+    "length": ("cm", "m", "mm", "[in_i]"),
+    "temperature": ("Cel", "[degF]"),
+    "pressure": ("mm[Hg]",),
+    "rate": ("/min",),
+    "activity per volume": ("U/L", "[IU]/L", "m[IU]/L", "k[IU]/L", "u[IU]/mL"),
+}
+KIND_BY_UNIT = {unit: kind for kind, units in OTHER_KINDS.items() for unit in units}
 WEIGHTS_IN_KG = {"kg": 1.0, "g": 0.001, "[lb_av]": 0.45359237, "[oz_av]": 0.028349523}
 LENGTHS_IN_CM = {"cm": 1.0, "m": 100.0, "mm": 0.1, "[in_i]": 2.54, "[ft_i]": 30.48}
 
@@ -29,9 +41,15 @@ def conversion(unit: str, target: str) -> float | None:
     return None
 
 
+def kind_of(unit: str) -> str | None:
+    """What a unit measures, or None for units this project does not know."""
+    concentration = _concentration(unit)
+    return KINDS[concentration[0]] if concentration else KIND_BY_UNIT.get(unit)
+
+
 def _concentration(unit: str) -> tuple[str, float] | None:
     match = CONCENTRATION.match(unit)
     if not match:
         return None
     prefix, amount, volume = match.groups()
-    return AMOUNTS[amount], PREFIXES[prefix] / PREFIXES[volume]
+    return AMOUNTS[amount.lower()], PREFIXES[prefix] / PREFIXES[volume]

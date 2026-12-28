@@ -1,0 +1,14 @@
+version: 1
+title: 'Unit belongs to a different kind of test'
+family: units
+severity: high
+kahn_category: conformance
+why: 'A number with the wrong kind of unit cannot be compared or converted, and may be read as a dangerous value.'
+how: 'Compares what the unit measures with what the test measures. The test comes from a list of common labs or from the LOINC name of the code.'
+exceptions:
+  - 'Units outside the known list are skipped.'
+  - 'Milliequivalents and millimoles count as the same kind.'
+  - 'Results without a unit are left to the HL7 validator.'
+sources:
+  - title: 'Semantic interoperability of laboratory data exchanged using LOINC codes'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC3243154
