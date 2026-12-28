@@ -24,6 +24,10 @@ Records go into a temporary database on disk, and rules see one patient at a tim
 
 Above 50,000 records the patients are shared between up to four processes. The report is the same however many are used. A single huge Bundle is the exception, because the whole file has to be read into memory first. Use NDJSON for big exports.
 
+## Old exports
+
+Two rules need to know today's date. Pass `--as-of 2026-12-01` to check an export as if it were that day. The same files then give the same result next year.
+
 ## Exit codes
 
 | Code | Meaning |
