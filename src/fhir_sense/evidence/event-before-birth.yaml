@@ -1,0 +1,13 @@
+version: 1
+title: 'Record dated before birth'
+family: identity-timing
+severity: medium
+kahn_category: plausibility
+why: 'The date is wrong, or the record belongs to someone else.'
+how: 'Compares results, orders, conditions and allergies with the birth date.'
+exceptions:
+  - 'Fetal and prenatal results from the last 310 days before birth are allowed.'
+  - 'Conditions from that period are allowed, since some are diagnosed before birth.'
+sources:
+  - title: 'Rule-based data quality assessment and monitoring in healthcare facilities'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6692115

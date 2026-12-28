@@ -1,0 +1,12 @@
+version: 1
+title: 'Result issued before the sample was taken'
+family: identity-timing
+severity: medium
+kahn_category: plausibility
+why: 'One of the dates is wrong, so the result may be read as older or newer than it is.'
+how: 'Compares the calendar days and allows one day for time zones.'
+exceptions:
+  - 'Mistakes of less than two days are not reported.'
+sources:
+  - title: 'Rule-based data quality assessment and monitoring in healthcare facilities'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC6692115

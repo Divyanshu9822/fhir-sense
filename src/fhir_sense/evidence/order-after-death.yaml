@@ -1,0 +1,13 @@
+version: 1
+title: 'Prescription written after death'
+family: identity-timing
+severity: high
+kahn_category: plausibility
+why: 'The patient may be wrongly marked as dead, or the order belongs to someone else.'
+how: 'Compares the order date with the date of death and allows one day.'
+exceptions:
+  - 'Results after death are ignored, because autopsies produce them.'
+  - 'Patients marked as dead without a date are skipped.'
+sources:
+  - title: 'Decedents not marked deceased in the electronic health record'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11521374

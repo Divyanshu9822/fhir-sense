@@ -1,0 +1,13 @@
+version: 1
+title: 'Record dated in the future'
+family: identity-timing
+severity: medium
+kahn_category: plausibility
+why: 'A result cannot exist before it happens. A wrong year can hide the latest real result.'
+how: 'Compares dates of past events with the day of the check, or with --as-of.'
+exceptions:
+  - 'Planned start dates inside an order are not checked.'
+  - 'An old export must be checked with the date it was made, or some mistakes go unnoticed.'
+sources:
+  - title: 'A harmonized data quality assessment terminology and framework'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5051581
