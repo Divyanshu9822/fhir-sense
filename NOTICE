@@ -10,8 +10,11 @@ src/fhir_sense/knowledge/data/drugs.json.gz
 
 src/fhir_sense/knowledge/data/labs.yaml
   Some limits come from MIMIC-Extract, copyright (c) 2019 MLforHealth, MIT License.
-  It uses LOINC codes. LOINC is copyright Regenstrief Institute, Inc. and the
-  LOINC Committee.
+  This material contains content from LOINC (http://loinc.org). LOINC is copyright
+  Regenstrief Institute, Inc. and the Logical Observation Identifiers Names and
+  Codes (LOINC) Committee and is available at no cost under the license at
+  http://loinc.org/license. LOINC is a registered United States trademark of
+  Regenstrief Institute, Inc.
 
 src/fhir_sense/knowledge/data/conditions_by_sex.yaml
   It uses SNOMED CT codes. SNOMED CT is copyright SNOMED International.
