@@ -1,0 +1,43 @@
+name: fhir-sense
+description: Finds FHIR records that are valid but make no sense
+author: Divyanshu Prasad
+branding:
+  icon: search
+  color: blue
+
+inputs:
+  paths:
+    description: Files or folders to check, one per line
+    required: true
+  fail-on:
+    description: Fail the job for findings at least this severe (high, medium, low or never)
+    default: high
+  as-of:
+    description: Date to treat as today, for test data that does not change (YYYY-MM-DD)
+    default: ""
+  skip-rules:
+    description: Rules to leave out, one per line
+    default: ""
+  sarif:
+    description: Where to write the SARIF report
+    default: fhir-sense.sarif
+
+outputs:
+  sarif:
+    description: Path of the SARIF report
+    value: ${{ inputs.sarif }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+      with:
+        enable-cache: false
+    - shell: bash
+      run: bash "$GITHUB_ACTION_PATH/scripts/run-action.sh"
+      env:
+        PATHS: ${{ inputs.paths }}
+        FAIL_ON: ${{ inputs.fail-on }}
+        AS_OF: ${{ inputs.as-of }}
+        SKIP_RULES: ${{ inputs.skip-rules }}
+        SARIF: ${{ inputs.sarif }}
