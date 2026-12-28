@@ -43,6 +43,11 @@ Point it at a file or a folder. It reads NDJSON (what FHIR bulk export gives you
 | `no-known-allergy-conflict` | "No known allergy" next to an allergy |
 | `lab-tenfold` | A lab result with a slipped decimal point |
 | `lab-unit-scale` | Hemoglobin in mg/dL instead of g/dL |
+| `lab-unit-kind` | Potassium in g/dL, which is not a unit potassium can have |
+| `part-larger-than-total` | HDL cholesterol above total cholesterol |
+| `diastolic-above-systolic` | Blood pressure of 78 over 124 |
+| `final-without-result` | A finished result that says "pending" |
+| `blood-group-changed` | Group A last year, group O today |
 | `weight-in-pounds` | Pounds saved as kilograms |
 | `weight-decimal` | A weight of 9.5 kg for someone who weighs 95 |
 | `height-weight-swapped` | Height and weight in each other's fields |
@@ -55,6 +60,7 @@ Point it at a file or a folder. It reads NDJSON (what FHIR bulk export gives you
 | `event-before-birth` | A result or order from before the patient was born |
 | `order-after-death` | A prescription written after the patient died |
 | `issued-before-collected` | A result issued before the sample was taken |
+| `overlapping-hospital-stays` | A patient in two hospitals at the same time |
 | `future-date` | A result from next year |
 
 It leaves out what the HL7 validator already reports, such as missing units or a resolved problem marked active.
