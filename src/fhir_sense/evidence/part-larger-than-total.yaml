@@ -1,0 +1,13 @@
+version: 1
+title: 'One part of a lab panel is larger than its total'
+family: contradictions
+severity: medium
+kahn_category: plausibility
+why: 'One of the two numbers is wrong, and it is not clear which.'
+how: 'Compares parts and totals taken at the same moment, such as HDL and total cholesterol, and allows 5% for rounding.'
+exceptions:
+  - 'Results from different samples are not compared.'
+  - 'A small difference can come from two different lab methods.'
+sources:
+  - title: 'lab2clean: automated cleaning of retrospective clinical laboratory results data'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11370074
