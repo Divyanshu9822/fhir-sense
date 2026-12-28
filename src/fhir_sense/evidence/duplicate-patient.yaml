@@ -1,0 +1,13 @@
+version: 1
+title: 'One person registered twice'
+family: identity-timing
+severity: high
+kahn_category: plausibility
+why: 'Allergies and results split across two records can be missed.'
+how: 'Matches name, birth date, and at least one address, phone or email.'
+exceptions:
+  - 'Twins have different first names, so they are not reported.'
+  - 'Spelling differences are not matched.'
+sources:
+  - title: 'Why patient matching is a challenge'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC4832129
