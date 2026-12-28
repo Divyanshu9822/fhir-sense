@@ -1,0 +1,14 @@
+version: 1
+title: 'Blood group differs from other results'
+family: history
+severity: high
+kahn_category: plausibility
+why: 'Blood groups almost never change, so a sample or a record probably belongs to someone else.'
+how: 'Compares the ABO group of all results of the patient.'
+exceptions:
+  - 'Patients with a bone marrow or stem cell transplant are skipped.'
+  - 'Results before the first birthday are skipped.'
+  - 'Changes in only the Rh factor are ignored, since weak types can be read either way.'
+sources:
+  - title: 'Educational case: wrong blood in tube'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC5560506

@@ -14,10 +14,12 @@ TYPES_RULES_READ = frozenset(
     {
         "AllergyIntolerance",
         "Condition",
+        "Encounter",
         "MedicationRequest",
         "MedicationStatement",
         "Observation",
         "Patient",
+        "Procedure",
     }
 )
 
