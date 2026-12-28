@@ -2,9 +2,9 @@
 #
 # possible  outside this, the value is almost certainly a recording mistake
 # common    where most results sit, healthy or ill
-# steady    the body keeps it within narrow limits, so a real tenfold change is not survivable
+# steady    the body keeps it within narrow limits, so a real tenfold change is very unlikely
 #
-# These limits are deliberately wide, so that severe illness is never flagged.
+# These limits are deliberately wide, so that severe illness is rarely flagged.
 # Limits marked "mimic" come from variable_ranges.csv in MIMIC-Extract (MIT licence):
 # https://github.com/MLforHealth/MIMIC_Extract
 # The others were set by this project and have not been reviewed by a clinician.

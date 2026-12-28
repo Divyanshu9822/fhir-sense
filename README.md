@@ -1,12 +1,12 @@
 # fhir-sense
 
-fhir-sense finds health records that are valid FHIR but can't be right.
+fhir-sense looks for health records that follow the HL7® FHIR® standard but probably aren't right.
 
-The official FHIR validator checks that a record follows the format. A potassium of 41 passes, because 41 is a number and mmol/L is a real unit. It is also ten times too high for anyone to survive. fhir-sense catches that kind of mistake by comparing records with each other and with a little medical common sense.
+The HL7 validator checks that a record follows the format. A potassium of 41 passes, because 41 is a number and mmol/L is a real unit. But a typical result is around 4, so it's very likely a slipped decimal point. fhir-sense looks for that kind of mistake by comparing records with each other and with a little medical common sense.
 
 It runs on your own machine, makes no network calls and never changes your data.
 
-> Built and tested on fictional patients only. Not for patient care.
+> A personal project, built and tested on fictional patients. Not for patient care. See the [disclaimer](#disclaimer).
 
 ## Try it
 
@@ -55,7 +55,7 @@ Point it at a file or a folder. It reads NDJSON (what FHIR bulk export gives you
 | `issued-before-collected` | A result issued before the sample was taken |
 | `future-date` | A result from next year |
 
-It leaves out what the official validator already reports, such as missing units or a resolved problem marked active.
+It leaves out what the HL7 validator already reports, such as missing units or a resolved problem marked active.
 
 Each rule has a file in [`src/fhir_sense/evidence`](src/fhir_sense/evidence) with its source, how it decides, and when it can be wrong.
 
@@ -76,14 +76,29 @@ Only use this with fictional data. Job logs and reports contain record ids, and 
 
 ## How well it works
 
-I test it with [fhir-sense-bench](https://github.com/Divyanshu9822/fhir-sense-bench), which hides known mistakes in fictional patients. On the development data it finds 208 of the 210 planted mistakes these rules are meant for. It leaves all 250 believable but unusual records alone.
+I test it with [fhir-sense-bench](https://github.com/Divyanshu9822/fhir-sense-bench), which hides known mistakes in fictional patients.
 
-Take that number with care. I could see that data while writing the rules. A fairer test, on new patients and mistake types I haven't seen, comes before the first release.
+| Fictional data | Mistakes found | Believable records wrongly flagged |
+|---|---|---|
+| New patients, 25 kinds of mistakes | 208 of 250 | 0 of 250 |
+| New patients, 8 kinds I hadn't seen | 0 of 80 | 0 of 80 |
+
+The first row leaves 40 mistakes to the HL7 validator on purpose, as those four kinds have no rule here. The second row is the important one: it only finds what it has a rule for. An empty report doesn't mean the data is right.
+
+I wrote both the tool and the test, and neither has been tried on real patient records.
 
 On an M-series laptop, 1.4 million records (1.5 GB) take 26 seconds and about 640 MB of memory with four processes. `--workers 1` needs about 240 MB and 40 seconds.
 
 More on [how it behaves](docs/behaviour.md): exit codes, what gets logged, and what it can't catch.
 
+## Disclaimer
+
+This is a personal project, made in my own time to learn and to share. It isn't a product, and it has no connection to any employer, hospital, vendor or standards body.
+
+- **Not for patient care.** It points at records that a person should look at, and it can be wrong or miss things. It isn't a medical device, and no clinician or regulator has reviewed it. Don't use it to diagnose, treat or make any decision about a patient.
+- **Real patient data is your responsibility.** Follow the privacy law and policies that apply to you, such as HIPAA or GDPR. Using this tool doesn't make anyone compliant with them.
+- **No warranty.** It comes "as is", and I accept no liability for how it is used, as set out in sections 7 and 8 of the [license](LICENSE).
+
 ## License
 
-Apache 2.0. Drug names come from RxNorm, courtesy of the U.S. National Library of Medicine. NLM does not endorse this project. See [NOTICE](NOTICE).
+Apache 2.0 for the code. It uses RxNorm, LOINC and SNOMED CT, which keep their own terms. See [NOTICE](NOTICE).

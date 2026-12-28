@@ -1,6 +1,6 @@
 # How fhir-sense behaves
 
-Run the official FHIR validator first. fhir-sense assumes the format is right and doesn't repeat those checks.
+Run the HL7 validator first. fhir-sense assumes the format is right and doesn't repeat those checks.
 
 ```mermaid
 flowchart LR
@@ -64,8 +64,10 @@ A log like this can support the audit controls HIPAA asks organisations to have.
 ## What it can't catch
 
 - A wrong value that looks normal. If someone types 82 instead of 72, nothing in the record gives it away.
-- A first weight or lab result with nothing to compare it to, unless it is impossible.
+- A first weight or lab result with nothing to compare it to, unless it is far outside the usual range.
 - Anything written in a language other than English.
 - Drug abbreviations such as HCTZ, and brands no longer sold in the US.
 
-All testing so far used fictional patients and a public vendor sandbox. Real hospital data is messier, so expect more false alarms there. No clinician has reviewed the limits yet.
+All testing so far used made-up patients. Real hospital data is messier, so expect more false alarms there. No clinician has reviewed the rules or the limits.
+
+The papers in the evidence files show that a kind of mistake happens. Their authors haven't reviewed the rules, and the exact limits are mine unless a file says otherwise.

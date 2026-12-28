@@ -42,7 +42,9 @@ def render(result: Result, rules: Sequence[Rule], show_values: bool) -> str:
 <title>fhir-sense report</title>
 <style>{STYLE}</style>
 <h1>fhir-sense report</h1>
-<p class="quiet">Version {__version__}. For a person to review. Not for patient care.</p>
+<p class="quiet">Version {__version__}. For a person to review.
+Findings can be wrong, and an empty report does not mean the data is right.
+Not for patient care.</p>
 {_gaps(result)}
 <div class="counts">
   <span><b>{result.records.total():,}</b>records</span>
