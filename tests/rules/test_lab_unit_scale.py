@@ -25,3 +25,13 @@ def test_ignores_a_correct_conversion(check):
 
 def test_ignores_a_severe_result(check):
     assert not check(RULE, observation("2345-7", 1400, "mg/dL"))
+
+
+def test_flags_a_history_with_the_same_mistake_throughout(check):
+    calcium = [observation("17861-6", 9.4, "g/dL", f"202{n}-01-01") for n in range(5)]
+    assert len(check(RULE, *calcium)) == 5
+
+
+def test_ignores_a_history_in_another_correct_unit(check):
+    hemoglobin = [observation("718-7", 132, "g/L", f"202{n}-01-01") for n in range(5)]
+    assert not check(RULE, *hemoglobin)

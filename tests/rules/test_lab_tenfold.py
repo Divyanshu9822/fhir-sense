@@ -37,3 +37,8 @@ def test_does_not_blame_the_other_results(check):
     slip = observation("718-7", 135, "g/dL")
     (match,) = check(RULE, *usual, slip)
     assert match.records == (f"Observation/{slip['id']}",)
+
+
+def test_flags_a_history_with_the_same_mistake_throughout(check):
+    sodium = [observation("2951-2", 14, "mmol/L", f"202{n}-01-01") for n in range(5)]
+    assert len(check(RULE, *sodium)) == 5

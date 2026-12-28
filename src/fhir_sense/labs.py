@@ -90,7 +90,7 @@ def compare_results(observations: Iterable[Record]) -> Iterator[Comparison]:
     for group in groups.values():
         ordered = sorted(result.value for result in group)
         for result in group:
-            yield Comparison(result, _usual_without(result.value, ordered))
+            yield Comparison(result, _believable(result, _usual_without(result.value, ordered)))
 
 
 def _usual_without(value: float, ordered: list[float]) -> float | None:
@@ -106,6 +106,12 @@ def _usual_without(value: float, ordered: list[float]) -> float | None:
     middle = (other((count - 1) // 2) + other(count // 2)) / 2
     agree = middle / STEADY_SPREAD < other(0) and other(count - 1) < middle * STEADY_SPREAD
     return middle if agree else None
+
+
+def _believable(result: Result, usual: float | None) -> float | None:
+    """A history that is itself impossible means every result has the same mistake."""
+    analyte = result.analyte
+    return None if usual and analyte and not analyte.is_possible(usual) else usual
 
 
 def _base_unit(unit: str) -> str:
