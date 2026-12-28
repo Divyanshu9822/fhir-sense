@@ -5,9 +5,10 @@ build-backend = "hatchling.build"
 [project]
 name = "fhir-sense"
 version = "0.1.0"
-description = "Finds FHIR records that are valid but make no sense"
+description = "Finds HL7 FHIR records that are valid but make no sense"
 readme = "README.md"
 license = "Apache-2.0"
+classifiers = ["Private :: Do Not Upload"]
 requires-python = ">=3.11"
 dependencies = [
     "orjson>=3.10",

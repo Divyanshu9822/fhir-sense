@@ -1,5 +1,5 @@
 name: fhir-sense
-description: Finds FHIR records that are valid but make no sense
+description: Finds HL7 FHIR records that are valid but make no sense
 author: Divyanshu Prasad
 branding:
   icon: search

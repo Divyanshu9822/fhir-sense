@@ -1,6 +1,6 @@
 # How fhir-sense behaves
 
-Run the HL7 validator first. fhir-sense assumes the format is right and doesn't repeat those checks.
+Run the HL7 validator first. fhir-sense assumes the records already follow the HL7® FHIR® standard and doesn't repeat those checks.
 
 ```mermaid
 flowchart LR

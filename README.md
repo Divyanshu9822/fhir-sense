@@ -7,6 +7,8 @@ The HL7 validator checks that a record follows the format. A potassium of 41 pas
 It runs on your own machine, makes no network calls and never changes your data.
 
 > A personal project, built and tested on fictional patients. Not for patient care. See the [disclaimer](#disclaimer).
+>
+> HL7 and FHIR are registered trademarks of Health Level Seven International. Their use here does not constitute endorsement by HL7. This is an independent personal project and is not affiliated with HL7.
 
 ## Try it
 
@@ -61,18 +63,9 @@ Each rule has a file in [`src/fhir_sense/evidence`](src/fhir_sense/evidence) wit
 
 ## In a GitHub workflow
 
-Use it to check test data or sample exports on every pull request:
+The repository has an [`action.yml`](action.yml) that runs the check and writes a SARIF report. It isn't published on the GitHub Marketplace, and there is no package on PyPI.
 
-```yaml
-- uses: Divyanshu9822/fhir-sense@v0.1.0
-  with:
-    paths: testdata/fhir
-    as-of: "2026-12-01"
-```
-
-The job fails when something serious turns up. The findings are listed on the job's summary page. To see them beside the lines of the file, upload the `fhir-sense.sarif` report with GitHub's `upload-sarif` action.
-
-Only use this with fictional data. Job logs and reports contain record ids, and GitHub is not the place for real patient records.
+If you try it, use fictional data only. Job logs and reports contain record ids, and GitHub is not the place for real patient records.
 
 ## How well it works
 
