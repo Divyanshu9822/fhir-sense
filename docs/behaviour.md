@@ -26,7 +26,7 @@ Above 50,000 records the patients are shared between up to four processes. The r
 
 ## Old exports
 
-Two rules need to know today's date. Pass `--as-of 2026-12-01` to check an export as if it were that day. The same files then give the same result next year.
+The `future-date` rule needs to know today's date. Pass `--as-of 2026-12-01` to check an export as if it were that day. The same files then give the same result next year.
 
 ## Exit codes
 
