@@ -1,0 +1,12 @@
+version: 1
+title: '"No known allergy" beside a real allergy'
+family: contradictions
+severity: high
+kahn_category: plausibility
+why: 'Staff may trust the wrong entry and give a drug that causes a reaction.'
+how: 'Compares "no known allergy" entries with other active allergies. "No known drug allergy" conflicts only with drug allergies.'
+exceptions:
+  - 'An allergy without a category is not compared with statements about one category.'
+sources:
+  - title: 'Improving allergy documentation, a system-wide patient safety initiative'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC7704710

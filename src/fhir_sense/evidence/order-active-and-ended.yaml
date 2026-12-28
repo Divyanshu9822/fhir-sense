@@ -1,0 +1,14 @@
+version: 1
+title: 'Same prescription both active and ended'
+family: contradictions
+severity: high
+kahn_category: plausibility
+why: 'A patient may keep taking a drug that was stopped.'
+how: 'Finds orders with the same drug code and order date where one is active and another was stopped or cancelled.'
+exceptions:
+  - 'Completed orders are ignored, because a finished supply is often reissued the same day.'
+  - 'An order that names the one it replaces is not reported.'
+  - 'Some systems reissue an order on the same day, so a person should confirm.'
+sources:
+  - title: 'VA OIG report 23-01450-114, pharmacy errors after a new EHR'
+    url: https://www.oversight.gov/sites/default/files/oig-reports/VA/vaoig-23-01450-114.pdf

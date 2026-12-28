@@ -1,0 +1,39 @@
+# Conditions of organs that people of only one birth sex are born with, or of pregnancy.
+# ICD-10-CM entries are prefixes. They follow the chapters for pregnancy and genital organs.
+# SNOMED CT codes were looked up one by one on tx.fhir.org in December 2026.
+
+conditions:
+  female:
+    icd10cm: [O, Z33, Z34, C51, C52, C53, C54, C55, C56, C57, C58, D25, D26, D27, N70, N71, N72,
+      N73, N76, N80, N81, N83, N84, N85, N86, N87, N88, N89, N90, N91, N92, N93, N94, N95, N96, N97]
+    snomed:
+      - "77386006"   # Pregnancy
+      - "72892002"   # Normal pregnancy
+      - "237238006"  # Pregnancy with uncertain dates
+      - "11082009"   # Abnormal pregnancy
+      - "47200007"   # High risk pregnancy
+      - "87527008"   # Term pregnancy
+      - "34801009"   # Ectopic pregnancy
+      - "79586000"   # Tubal pregnancy
+      - "609496007"  # Complication occurring during pregnancy
+      - "398254007"  # Pre-eclampsia
+      - "198992004"  # Eclampsia in pregnancy
+      - "11687002"   # Gestational diabetes mellitus
+      - "19169002"   # Miscarriage in first trimester
+      - "156073000"  # Complete miscarriage
+      - "35999006"   # Blighted ovum
+      - "129103003"  # Endometriosis
+      - "95315005"   # Uterine leiomyoma
+      - "237055002"  # Polycystic ovary syndrome
+      - "363354003"  # Malignant neoplasm of cervix uteri
+      - "363443007"  # Malignant neoplasm of ovary
+      - "371973000"  # Malignant neoplasm of uterus
+      - "254878006"  # Endometrial carcinoma
+  male:
+    icd10cm: [C60, C61, C62, C63, D29, N40, N41, N42, N43, N44, N45, N46, N47, N48, N49, N50, N52]
+    snomed:
+      - "266569009"  # Benign prostatic hyperplasia
+      - "399068003"  # Malignant neoplasm of prostate
+      - "126906006"  # Neoplasm of prostate
+      - "9713002"    # Prostatitis
+      - "363449006"  # Malignant neoplasm of testis

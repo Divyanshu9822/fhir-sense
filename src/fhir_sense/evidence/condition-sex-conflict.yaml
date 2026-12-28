@@ -1,0 +1,14 @@
+version: 1
+title: 'Condition does not fit the recorded birth sex'
+family: contradictions
+severity: medium
+kahn_category: plausibility
+why: 'Either the condition or the birth sex is wrong, or the condition belongs to another patient.'
+how: 'Compares pregnancy and reproductive organ conditions with the US Core birth sex.'
+exceptions:
+  - 'Gender is never used, so a pregnant transgender man is not reported.'
+  - 'Records without a birth sex are skipped.'
+  - 'Intersex people can have conditions listed for either sex.'
+sources:
+  - title: 'Examination of sex incongruent conditions in All of Us'
+    url: https://pmc.ncbi.nlm.nih.gov/articles/PMC11631140
