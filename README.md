@@ -1,16 +1,23 @@
-# fhir-sense
+# FHIR Sense
 
-fhir-sense looks for health records that follow the HL7® FHIR® standard but probably aren't right.
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](pyproject.toml)
+[![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue)](LICENSE)
 
-The HL7 validator checks that a record follows the format. A potassium of 41 passes, because 41 is a number and mmol/L is a real unit. But a typical result is around 4, so it's very likely a slipped decimal point. fhir-sense looks for that kind of mistake by comparing records with each other and with a little medical common sense.
+**Looks for health records that follow the HL7® FHIR® standard but probably aren't right.**
 
-It runs on your own machine, makes no network calls and never changes your data.
+![A potassium of 41 is valid FHIR, but FHIR Sense says it looks unrealistic because it is about ten times too high.](docs/images/overview.svg)
+
+The HL7 validator checks that a record follows the format. A potassium of 41 passes, because 41 is a number and mmol/L is a real unit. But a typical result is around 4, so it's very likely a slipped decimal point. FHIR Sense looks for that kind of mistake by comparing records with each other and with a little medical common sense.
+
+It's for people who build or test FHIR software: checking test data, an export or a mapping before anyone relies on it. It runs on your own machine, makes no network calls and never changes your data.
 
 > A personal project, built and tested on fictional patients. Not for patient care. See the [disclaimer](#disclaimer).
 >
 > HL7 and FHIR are registered trademarks of Health Level Seven International. Their use here does not constitute endorsement by HL7. This is an independent personal project and is not affiliated with HL7.
 
 ## Try it
+
+You need [uv](https://docs.astral.sh/uv/), which also fetches Python if you don't have 3.11 or newer. Clone the repository, then:
 
 ```
 uv sync
@@ -30,7 +37,22 @@ HIGH         1  "No known allergy" beside a real allergy (no-known-allergy-confl
                 AllergyIntolerance/allergy-1, AllergyIntolerance/allergy-2
 ```
 
-Point it at a file or a folder. It reads NDJSON (what FHIR bulk export gives you), single records and Bundles, gzipped or not. Add `--html report.html` for a page you can click through. `--json`, `--sarif` and `--outcome` write JSON, SARIF and a FHIR OperationOutcome.
+Point it at a file or a folder. It reads NDJSON (what FHIR bulk export gives you), single records and Bundles, gzipped or not.
+
+## Options
+
+| `fhir-sense check` | |
+|---|---|
+| `--html FILE` | write a page you can click through |
+| `--json FILE`, `--sarif FILE`, `--outcome FILE` | write JSON, SARIF or a FHIR OperationOutcome |
+| `--fail-on high` | exit with 1 for findings this severe: `high`, `medium`, `low` or `never` (the default) |
+| `--skip-rule ID` | leave out a rule |
+| `--as-of 2026-12-01` | check an old export as if it were that day |
+| `--show-values` | include patient values in the reports |
+| `--workers N` | how many processes to use |
+| `--audit-log FILE` | where to record each run |
+
+The exit code is 0 when the check finished, 1 when `--fail-on` was reached and 2 when something couldn't be checked. More on [how it behaves](docs/behaviour.md).
 
 ## What it looks for
 
@@ -91,7 +113,11 @@ I wrote both the tool and the test, and neither has been tried on real patient r
 
 On an M-series laptop, 1.5 million records (1.6 GB) take about 22 seconds and 770 MB of memory with four processes. `--workers 1` needs about 230 MB and 35 seconds.
 
-More on [how it behaves](docs/behaviour.md): exit codes, what gets logged, and what it can't catch.
+## Contributing
+
+The most useful reports are records it flags that are fine, and mistakes it misses. Use a made-up record, and **never real patient data**.
+
+[CONTRIBUTING.md](CONTRIBUTING.md) explains how the code is laid out and how to add a rule.
 
 ## Disclaimer
 
