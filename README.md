@@ -89,7 +89,7 @@ Three of the 25 kinds and three of the 10 have no rule here, which accounts for 
 
 I wrote both the tool and the test, and neither has been tried on real patient records.
 
-On an M-series laptop, 1.4 million records (1.5 GB) take about 33 seconds and 770 MB of memory with four processes. `--workers 1` needs about 300 MB and 50 seconds.
+On an M-series laptop, 1.5 million records (1.6 GB) take about 22 seconds and 770 MB of memory with four processes. `--workers 1` needs about 230 MB and 35 seconds.
 
 More on [how it behaves](docs/behaviour.md): exit codes, what gets logged, and what it can't catch.
 
